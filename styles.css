@@ -1,0 +1,506 @@
+/* ===============================
+   Base / Reset
+=============================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Base background layer (image + zoom) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+
+  background: center / cover no-repeat;
+  transform: scale(1.25);          /* <-- ZOOM here */
+  transform-origin: center;
+  transition: background-image 350ms ease, filter 350ms ease, transform 350ms ease;
+  filter: saturate(1.05) contrast(1.02);
+}
+
+/* Optional tint overlay (keeps text readable) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.00);
+  transition: background 250ms ease;
+}
+
+
+
+/* ===============================
+   Layout
+=============================== */
+
+main {
+  background-color: rgba(244, 244, 255, 0.85);
+  border: 1px solid;
+  border-radius: 12px;
+  max-width: 760px;
+  width: calc(100% - 24px);
+  margin: 0 auto;
+  padding: 2em;
+
+  /* animation-ready */
+  transform: translateY(0);
+  transition: transform 320ms ease, box-shadow 320ms ease;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+}
+
+/* ===============================
+   Page positioning animation
+=============================== */
+
+/* Start state: center the card */
+body.is-centered {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* When results are shown: push the card up a bit */
+body.has-results main {
+  transform: translateY(+20px);
+}
+/* Small screens: less push */
+@media (max-width: 640px) {
+  body.has-results main {
+    transform: translateY(+10px);
+  }
+}
+
+
+
+h1 {
+  margin-bottom: 12px;
+}
+
+#weather-wrapper {
+  display: flex;
+  flex-direction: column;
+  place-items: center;
+  gap: 14px;
+}
+
+.controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+/* ===============================
+   Search
+=============================== */
+
+.search-wrap {
+  width: 100%;
+  position: relative;
+}
+
+#weather-search {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+}
+
+.input-wrap {
+  position: relative;
+  flex: 1;
+}
+
+#search {
+  border-radius: 10px;
+  border: none;
+  padding: 10px 40px 10px 12px;
+  font-size: 16px;
+  width: 100%;
+  height: 42px;
+}
+
+#submit {
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 16px;
+  width: 6.5em;
+  cursor: pointer;
+  border: none;
+  flex: 0 0 auto;
+}
+
+/* Clear button inside input */
+#clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 26px;
+  width: 26px;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  display: none;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+#clear:hover {
+  background: rgba(0, 0, 0, 0.10);
+}
+
+
+/* ===============================
+   Suggestions
+=============================== */
+
+.suggestions {
+  position: absolute;
+  top: calc(42px + 8px);
+  left: 0;
+  width: 100%;
+
+  display: none;
+
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  z-index: 10;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.suggestion-item {
+  padding: 10px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.suggestion-item:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.suggestion-title {
+  font-weight: 600;
+}
+
+.suggestion-sub {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+
+/* ===============================
+   Units Toggle
+=============================== */
+
+.units {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.unit-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 56px;
+  height: 30px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  transition: 0.2s;
+  border-radius: 999px;
+}
+
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 24px;
+  width: 24px;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: white;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  transition: 0.2s;
+  border-radius: 50%;
+}
+
+.switch input:checked + .slider:before {
+  transform: translate(26px, -50%);
+}
+
+
+/* ===============================
+   Status & Hint
+=============================== */
+
+#status {
+  width: 100%;
+  text-align: center;
+  font-size: 15px;
+  display: none;
+  margin-top: 6px;
+}
+
+.status--error {
+  background: rgba(255, 255, 255, 0.88);
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.weather-hint {
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 6px;
+  text-align: center;
+  display: none;
+}
+
+/* ===============================
+   Animations: fade-in for cards
+=============================== */
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: fadeUp 220ms ease-out;
+}
+
+
+/* ===============================
+   Loading spinner (status)
+=============================== */
+
+.status--loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0.95;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(0,0,0,0.2);
+  border-top-color: rgba(0,0,0,0.7);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+
+/* ===============================
+   Dynamic background by weather
+   (Adds a subtle overlay tint)
+=============================== */
+
+
+
+/* sunny */
+body.bg-sun::after {
+  background: radial-gradient(circle at 30% 20%, rgba(255, 208, 0, 0.20), transparent 55%),
+              linear-gradient(0deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.06));
+}
+
+/* cloudy */
+body.bg-clouds::after {
+  background: linear-gradient(0deg, rgba(120, 140, 170, 0.14), rgba(120, 140, 170, 0.14));
+}
+
+/* rain / drizzle / thunder */
+body.bg-rain::after {
+  background: linear-gradient(0deg, rgba(40, 70, 120, 0.22), rgba(40, 70, 120, 0.22));
+}
+
+/* snow */
+body.bg-snow::after {
+  background: linear-gradient(0deg, rgba(220, 240, 255, 0.18), rgba(220, 240, 255, 0.18));
+}
+
+/* night */
+body.bg-night::after {
+  background: linear-gradient(0deg, rgba(10, 20, 40, 0.30), rgba(10, 20, 40, 0.30));
+}
+
+
+/* ===============================
+   Current Weather
+=============================== */
+
+#weather-data {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.88);
+  border-radius: 12px;
+  padding: 1.2em;
+
+  display: none;
+  align-items: center;
+  gap: 12px;
+}
+
+#weather-data > img {
+  border-radius: 50%;
+  background-color: lightskyblue;
+}
+
+.small {
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+/* Default background (when nothing loaded yet) */
+body.bg-default::before {
+  background-image: url(https://i.ytimg.com/vi/i2UHXdYR-mY/maxresdefault.jpg);
+}
+
+/* Sunny */
+body.bg-sun::before {
+  background-image: url(https://media.istockphoto.com/id/1481428942/photo/autumn-sky-in-the-morning-woodbridge-canada.jpg?s=612x612&w=0&k=20&c=JnqD5WaK0cBRuL-T2on968rmg8N3nNzQmEHifHegKqg=);
+}
+
+/* Clouds */
+body.bg-clouds::before {
+  background-image: url(https://static.scientificamerican.com/sciam/cache/file/6B2730C8-B0D0-485F-A0618F3954CF58D8_source.jpg?w=1200);
+}
+
+/* Rain */
+body.bg-rain::before {
+  background-image: url(https://media.istockphoto.com/id/2183276741/photo/dark-overcast-sky-with-heavy-rain-and-lightning-intense-weather-phenomenon.jpg?s=612x612&w=0&k=20&c=RqTTHHbV5ffEbFWb4k-tQKo2poePybsESZKJfV5xNM4=);
+}
+
+/* Snow */
+body.bg-snow::before {
+  background-image: url(https://purple-cdn.web-apps-prod.wo-cloud.com/purple/0f7a645f-e3c1-4a9c-a6dd-ccfa5dff68a7/ccaeda65-166e-49c6-bbcd-ece973f0339c/e3786681-a2aa-4d28-85de-f929b9443ad0/518d7728-bb32-4ae0-9ac0-299142dd202b.jpeg);
+}
+
+/* Night */
+body.bg-night::before {
+  background-image: url(https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrIzxPDIYrjiTG1Gdg5Rdd9FkE31HpMjq1Rg&s);
+}
+
+/* Tint per mode (optional, keeps UI readable) */
+body.bg-sun::after { background: rgba(255, 215, 0, 0.08); }
+body.bg-clouds::after { background: rgba(120, 140, 170, 0.16); }
+body.bg-rain::after { background: rgba(40, 70, 120, 0.22); }
+body.bg-snow::after { background: rgba(220, 240, 255, 0.16); }
+body.bg-night::after { background: rgba(10, 20, 40, 0.30); }
+
+
+/* ===============================
+   Forecast
+=============================== */
+
+#forecast {
+  width: 100%;
+  background-color: rgba(255, 255, 255, 0.88);
+  border-radius: 12px;
+  padding: 1em;
+
+  display: none;
+}
+
+#forecast h3 {
+  margin-bottom: 10px;
+}
+
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(90px, 1fr));
+  gap: 10px;
+}
+
+.forecast-card {
+  border-radius: 12px;
+  padding: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+.forecast-card .day {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.forecast-card img {
+  display: block;
+  margin: 0 auto;
+  background-color: rgba(255, 255, 255, 0.95);
+  padding: 8px;
+  border-radius: 999px;
+}
+
+
+/* ===============================
+   Responsive
+=============================== */
+
+@media (max-width: 640px) {
+  main {
+    width: calc(100% - 24px);
+    top: 6%;
+    padding: 1.4em;
+  }
+
+  .forecast-grid {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  #submit {
+    width: 6em;
+  }
+}

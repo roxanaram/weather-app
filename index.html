@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="styles.css" rel="stylesheet" />
+  <title>Weather App</title>
+</head>
+
+<body>
+  <main>
+    <section id="weather-wrapper">
+      <h1>Weather App</h1>
+
+      <div class="controls">
+        <div class="search-wrap">
+          <div id="weather-search">
+            <div class="input-wrap">
+              <input id="search" type="text" placeholder="Search by city" autocomplete="off" />
+              <button id="clear" type="button" aria-label="Clear search" title="Clear">✕</button>
+            </div>
+            <button id="submit" type="button">Search</button>
+          </div>
+
+
+
+<div id="suggestions" class="suggestions"></div>
+        </div>
+
+        <div class="units">
+          <span class="unit-label">°C</span>
+          <label class="switch" aria-label="Toggle units">
+            <input id="unitToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+          <span class="unit-label">°F</span>
+        </div>
+        <p id="weatherHint" class="weather-hint">Don’t forget to dress for the weather :)</p>
+
+
+      </div>
+
+      
+
+      <div id="status" aria-live="polite"></div>
+
+      <div id="weather-data" style="display:none;"></div>
+      <div id="forecast" style="display:none;"></div>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
